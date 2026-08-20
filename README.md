@@ -6,10 +6,26 @@ Convert `.eml` files (exported from Gmail or other email clients) into clean Mar
 
 Raw `.eml` files are full of SMTP headers, DKIM signatures, MIME boundaries, base64-encoded attachments, and HTML layout tables. Feeding them directly to AI tools wastes tokens on noise. This tool extracts just the meaningful content — headers, body text, and links — as clean Markdown.
 
-## Requirements
+## Installation
 
-- Python 3.10+
-- No external dependencies (uses only the Python standard library)
+Python 3.10+ is required. All imports are from the Python standard library, so no pip packages are needed. If your system doesn't have Python 3 yet:
+
+```bash
+# Fedora / RHEL
+sudo dnf install python3
+
+# macOS (with Homebrew)
+brew install python3
+
+# Ubuntu / Debian
+sudo apt install python3
+```
+
+Optionally, make the script executable:
+
+```bash
+chmod +x eml2md.py
+```
 
 ## Usage
 
