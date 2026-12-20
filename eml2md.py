@@ -179,29 +179,16 @@ def convert_eml(eml_path: Path) -> str:
     date = msg.get("Date", "")
     cc_addr = msg.get("Cc", "")
 
-    html_body = None
-    text_body = None
-
-    if msg.is_multipart():
-        for part in msg.walk():
-            ct = part.get_content_type()
-            if ct == "text/html" and html_body is None:
-                html_body = part.get_content()
-            elif ct == "text/plain" and text_body is None:
-                text_body = part.get_content()
-    else:
-        ct = msg.get_content_type()
-        if ct == "text/html":
-            html_body = msg.get_content()
-        elif ct == "text/plain":
-            text_body = msg.get_content()
-
+    # Select inline body parts without descending into attached messages.
+    html_part = msg.get_body(preferencelist=("html",))
+    html_body = html_part.get_content() if html_part is not None else None
     if html_body:
         parser = EmailHTMLToMarkdown()
         parser.feed(html_body)
         body_md = parser.get_markdown()
     else:
-        body_md = (text_body or "").strip()
+        text_part = msg.get_body(preferencelist=("plain",))
+        body_md = text_part.get_content().strip() if text_part is not None else ""
 
     lines = [f"# {subject}"]
     lines.append(f"**From:** {from_addr}  ")
